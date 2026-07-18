@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portal Aspirasi & Pengaduan Warga</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;0,700;1,500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+
+  /* ============================================================
+     PANDUAN CEPAT — bagian yang perlu Anda ganti:
+     1. Foto "gambar berjalan" — cari komentar "GANTI FOTO DI SINI"
+        di HTML, ganti src="images/foto-1.jpg" dst dengan foto Anda.
+     2. Nomor WhatsApp penerima pengaduan — cari "GANTI_NOMOR_WA"
+        di bagian <script> paling bawah.
+     3. Kategori pengaduan bisa diedit di <select> pada form.
+  ============================================================ */
+
+  :root{
+    --navy:#101b2e;
+    --navy-soft:#16233a;
+    --gold:#c9973f;
+    --gold-soft:#e3bd76;
+    --teal:#2f6e5c;
+    --paper:#f7f4ee;
+    --ink:#1b1f27;
+    --ash:#6b7280;
+    --line:#e4ded0;
+    --radius:6px;
+    --font-display:'Fraunces', serif;
+    --font-body:'Inter', sans-serif;
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--font-body);
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;}
+  img{ display:block; max-width:100%;}
+
+  /* ---------- top disclaimer strip ---------- */
+  .disclaimer{
+    background:var(--navy); color:rgba(247,244,238,0.75);
+    font-size:12px; text-align:center; padding:9px 16px; letter-spacing:0.3px;
+  }
+  .disclaimer strong{ color:var(--gold-soft);}
+
+  /* ---------- header ---------- */
+  header{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:22px 6vw; background:var(--navy); color:var(--paper);
+  }
+  .brand{ display:flex; align-items:center; gap:12px;}
+  .brand .mark{
+    width:38px; height:38px; border-radius:50%; border:1.5px solid var(--gold-soft);
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .brand .mark svg{ width:18px; height:18px;}
+  .brand .txt .t1{ font-family:var(--font-display); font-weight:700; font-size:18px; letter-spacing:0.3px;}
+  .brand .txt .t2{ font-size:11px; color:var(--gold-soft); letter-spacing:1.5px; text-transform:uppercase;}
+  nav{ display:flex; gap:30px; font-size:13px; font-weight:500; color:rgba(247,244,238,0.8);}
+  nav a{ transition:color .2s;}
+  nav a:hover{ color:var(--gold-soft);}
+
+  /* ---------- hero ---------- */
+  .hero{
+    background:var(--navy);
+    color:var(--paper); padding:0;
+    position:relative; overflow:hidden;
+    min-height:640px;
+    display:flex; align-items:center;
+  }
+  .hero-bg-marquee{
+    position:absolute; inset:0; z-index:0; overflow:hidden;
+  }
+  .hero-scrim{
+    position:absolute; inset:0; z-index:1;
+    background:
+      linear-gradient(180deg, rgba(16,27,46,0.75) 0%, rgba(16,27,46,0.94) 60%, var(--navy) 100%),
+      linear-gradient(90deg, rgba(16,27,46,0.5) 0%, rgba(16,27,46,0.15) 50%, rgba(16,27,46,0.5) 100%);
+  }
+  .hero-inner{ max-width:680px; margin:0 auto; text-align:center; position:relative; z-index:2; padding:90px 6vw 70px;}
+  .hero .eyebrow{
+    display:inline-flex; align-items:center; gap:10px; font-size:12px; letter-spacing:3px;
+    text-transform:uppercase; color:var(--gold-soft); font-weight:700; margin-bottom:18px;
+  }
+  .hero .eyebrow::before, .hero .eyebrow::after{ content:""; width:24px; height:1px; background:var(--gold-soft);}
+  h1{
+    font-family:var(--font-display); font-weight:700; font-size:clamp(32px,4.6vw,52px); line-height:1.12;
+    text-shadow:0 8px 40px rgba(0,0,0,0.5);
+  }
+  h1 .em{ color:var(--gold-soft); font-style:italic; font-weight:600;}
+  .hero p.sub{
+    margin:20px auto 0; max-width:52ch; color:rgba(247,244,238,0.78); font-size:15.5px; line-height:1.7;
+  }
+  .hero-cta{ margin-top:30px; display:flex; justify-content:center; gap:14px; flex-wrap:wrap;}
+  .btn-gold{
+    display:inline-flex; align-items:center; gap:10px;
+    background:var(--gold); color:var(--navy); font-weight:700; font-size:14px;
+    padding:14px 26px; border-radius:var(--radius); transition:transform .2s ease, background .2s;
+  }
+  .btn-gold:hover{ background:var(--gold-soft); transform:translateY(-2px);}
+  .btn-outline{
+    display:inline-flex; align-items:center; gap:10px;
+    border:1px solid rgba(247,244,238,0.35); color:var(--paper); font-weight:600; font-size:14px;
+    padding:14px 26px; border-radius:var(--radius); transition:border-color .2s, background .2s;
+  }
+  .btn-outline:hover{ border-color:var(--gold-soft); background:rgba(247,244,238,0.06);}
+
+  /* ---------- running image marquee ("gambar berjalan") — kini di belakang judul ---------- */
+  .marquee-track{
+    display:flex; gap:14px; width:max-content; height:100%;
+    animation:scrollLeft 34s linear infinite;
+  }
+  @keyframes scrollLeft{
+    from{ transform:translateX(0);}
+    to{ transform:translateX(-50%);}
+  }
+  .m-item{
+    position:relative; width:320px; height:640px; flex-shrink:0;
+    overflow:hidden;
+    background:linear-gradient(135deg, #22314a, #101b2e);
+  }
+  .m-item img{ width:100%; height:100%; object-fit:cover; opacity:0.9;}
+  .m-item .m-fallback{
+    position:absolute; inset:0; display:none; align-items:center; justify-content:center;
+    text-align:center; padding:10px; font-size:13px; color:rgba(247,244,238,0.35); font-style:italic;
+    font-family:var(--font-display);
+  }
+  .m-item.img-fallback img{ display:none;}
+  .m-item.img-fallback .m-fallback{ display:flex;}
+  .m-item .m-caption{ display:none;}
+
+  /* ---------- section shell ---------- */
+  .section{ padding:64px 6vw; max-width:920px; margin:0 auto;}
+  .section-head{ text-align:center; margin-bottom:40px;}
+  .section-head .label{ font-size:12px; letter-spacing:3px; text-transform:uppercase; color:var(--teal); font-weight:700;}
+  .section-head h2{ font-family:var(--font-display); font-weight:700; font-size:clamp(26px,3vw,36px); margin-top:8px;}
+  .section-head p{ color:var(--ash); font-size:14.5px; max-width:48ch; margin:12px auto 0;}
+
+  /* ---------- info cards ---------- */
+  .info-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin-bottom:8px;}
+  .info-card{
+    background:#fff; border:1px solid var(--line); border-radius:var(--radius);
+    padding:24px 20px; text-align:center;
+  }
+  .info-card .ico{
+    width:44px; height:44px; border-radius:50%; background:rgba(47,110,92,0.1); color:var(--teal);
+    display:flex; align-items:center; justify-content:center; margin:0 auto 14px;
+  }
+  .info-card .ico svg{ width:20px; height:20px;}
+  .info-card h3{ font-family:var(--font-display); font-size:16px; font-weight:700; margin-bottom:6px;}
+  .info-card p{ font-size:12.5px; color:var(--ash); line-height:1.5;}
+
+  /* ---------- complaint form ---------- */
+  .form-panel{
+    background:#fff; border:1px solid var(--line); border-radius:12px;
+    padding:40px 5vw; box-shadow:0 24px 60px -30px rgba(16,27,46,0.25);
+  }
+  .form-row{ display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px;}
+  .field label{ display:block; font-size:12.5px; font-weight:700; margin-bottom:7px; color:var(--navy);}
+  .field input, .field select, .field textarea{
+    width:100%; border:1px solid var(--line); border-radius:var(--radius);
+    padding:12px 14px; font-family:var(--font-body); font-size:14px; color:var(--ink);
+    background:#fdfcfa; transition:border-color .2s;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus{ outline:none; border-color:var(--teal);}
+  .field textarea{ resize:vertical; min-height:130px;}
+  .field.full{ grid-column:1/-1;}
+  .hint{ font-size:11.5px; color:var(--ash); margin-top:6px;}
+
+  .send-row{ display:flex; align-items:center; justify-content:space-between; margin-top:22px; flex-wrap:wrap; gap:14px;}
+  .privacy-note{ font-size:12px; color:var(--ash); display:flex; align-items:center; gap:8px;}
+  .privacy-note svg{ width:14px; height:14px; color:var(--teal); flex-shrink:0;}
+
+  .btn-send{
+    display:inline-flex; align-items:center; gap:10px;
+    background:var(--teal); color:#fff; font-weight:700; font-size:14.5px;
+    padding:14px 30px; border-radius:var(--radius); border:none; cursor:pointer;
+    transition:background .2s, transform .2s;
+  }
+  .btn-send:hover{ background:#255a4b; transform:translateY(-2px);}
+  .btn-send svg{ width:16px; height:16px;}
+
+  .status-msg{ margin-top:14px; font-size:13px; font-weight:600; display:none;}
+  .status-msg.show{ display:block;}
+  .status-msg.error{ color:#b3261e;}
+  .status-msg.ok{ color:var(--teal);}
+
+  footer{
+    background:var(--navy); color:rgba(247,244,238,0.6);
+    text-align:center; padding:34px 6vw; font-size:12px; line-height:1.8;
+  }
+  footer strong{ color:var(--gold-soft);}
+
+  @media (max-width:760px){
+    nav{ display:none;}
+    .info-grid{ grid-template-columns:1fr;}
+    .form-row{ grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<div class="disclaimer">
+  Ini adalah <strong>kanal aspirasi warga yang dikelola independen</strong>, bukan situs resmi pemerintah — pengaduan diteruskan langsung melalui pesan.
+</div>
+
+<header>
+  <div class="brand">
+    <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#e3bd76" stroke-width="1.6"><path d="M3 11l18-7-7 18-2-8-8-3z"/></svg></span>
+    <div class="txt">
+      <div class="t1">Suara Warga</div>
+      <div class="t2">Portal Aspirasi & Pengaduan</div>
+    </div>
+  </div>
+  <nav>
+    <a href="#beranda">Beranda</a>
+    <a href="#tentang">Tentang</a>
+    <a href="#pengaduan">Sampaikan Pengaduan</a>
+  </nav>
+</header>
+
+<section class="hero" id="beranda">
+  <!-- ===== GAMBAR BERJALAN — kini jadi latar di belakang judul — GANTI FOTO DI SINI ===== -->
+  <div class="hero-bg-marquee">
+    <div class="marquee-track" id="marquee-track">
+      <!-- item akan digandakan otomatis lewat JS agar looping mulus -->
+      <div class="m-item">
+        <img src="k1.jpg" alt="Foto kegiatan 1" onerror="this.closest('.m-item').classList.add('img-fallback')">
+        <div class="m-fallback">Ganti dengan<br>images/foto-1.jpg</div>
+      </div>
+      <div class="m-item">
+        <img src="k2.jpg" alt="Foto kegiatan 2" onerror="this.closest('.m-item').classList.add('img-fallback')">
+        <div class="m-fallback">Ganti dengan<br>images/foto-2.jpg</div>
+      </div>
+      <div class="m-item">
+        <img src="k3.jpg" alt="Foto kegiatan 3" onerror="this.closest('.m-item').classList.add('img-fallback')">
+        <div class="m-fallback">Ganti dengan<br>images/foto-3.jpg</div>
+      </div>
+      <div class="m-item">
+        <img src="k4.jpg" alt="Foto kegiatan 4" onerror="this.closest('.m-item').classList.add('img-fallback')">
+        <div class="m-fallback">Ganti dengan<br>images/foto-4.jpg</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-scrim"></div>
+
+  <div class="hero-inner">
+    <div class="eyebrow">Kang Dedi Mulyadi (KDM)</div>
+    <h1>Sampaikan Keluhan, <span class="em">Suarakan Aspirasi</span></h1>
+    <p class="sub">Ruang bagi masyarakat untuk menyampaikan keluhan, masukan, atau aspirasi terkait pelayanan publik di wilayah Anda — tanpa perlu login akun apa pun.</p>
+    <div class="hero-cta">
+      <a class="btn-gold" href="#pengaduan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5m0 0l-6 6m6-6l6 6"/></svg>
+        Sampaikan Pengaduan
+      </a>
+      <a class="btn-outline" href="#tentang">Tentang Portal Ini</a>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="tentang">
+  <div class="section-head">
+    <span class="label">Tentang</span>
+    <h2>Bagaimana Portal Ini Bekerja</h2>
+    <p>Sederhana, cepat, dan tidak memerlukan akun. Isi pengaduan Anda, klik kirim, selesai.</p>
+  </div>
+  <div class="info-grid">
+    <div class="info-card">
+      <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h9"/></svg></div>
+      <h3>Isi Formulir</h3>
+      <p>Tuliskan keluhan atau masukan Anda pada kolom yang tersedia di bawah.</p>
+    </div>
+    <div class="info-card">
+      <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></div>
+      <h3>Klik Kirim</h3>
+      <p>Satu klik tombol "Kirim Pengaduan" — tanpa login, tanpa akun Google.</p>
+    </div>
+    <div class="info-card">
+      <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 6L9 17l-5-5"/></svg></div>
+      <h3>Diteruskan</h3>
+      <p>Pesan Anda terkirim langsung ke kanal pengelola untuk ditindaklanjuti.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="pengaduan">
+  <div class="section-head">
+    <span class="label">Formulir</span>
+    <h2>Sampaikan Pengaduan Anda</h2>
+    <p>Data yang Anda isi hanya digunakan untuk menindaklanjuti pengaduan ini.</p>
+  </div>
+
+  <div class="form-panel">
+    <div class="form-row">
+      <div class="field full">
+        <label for="f-isi">Tulis Pengaduan Anda</label>
+        <textarea id="f-isi" placeholder="Tuliskan pengaduan Anda secara lengkap di sini — boleh sertakan nama, lokasi/kecamatan, dan jenis keluhan (misalnya infrastruktur, pendidikan, kesehatan, pelayanan publik, dll) langsung dalam tulisan Anda."></textarea>
+        <div class="hint">Semakin detail dan jelas informasi yang Anda tulis, semakin mudah ditindaklanjuti.</div>
+      </div>
+    </div>
+
+    <div class="send-row">
+      <div class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Tidak perlu login — pengaduan langsung terkirim
+      </div>
+      <a id="btn-kirim" class="btn-send" href="#" >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+        <span id="btn-kirim-text">Kirim Pengaduan</span>
+      </a>
+    </div>
+    <div class="status-msg error" id="status-msg">Mohon isi kolom pengaduan terlebih dahulu.</div>
+  </div>
+</section>
+
+<footer>
+  <div><strong>Suara Warga</strong> — Kanal aspirasi & pengaduan yang dikelola independen oleh masyarakat.</div>
+  <div>Bukan situs resmi pemerintah daerah. Ganti nomor WhatsApp tujuan pada kode sumber sebelum digunakan.</div>
+</footer>
+
+<script>
+  // ============================================================
+  // KONFIGURASI — dua hal yang perlu Anda ganti
+  // ============================================================
+
+  // 1) DATABASE — daftar gratis di https://formspree.io, buat form baru,
+  //    lalu salin URL endpoint-nya (bentuknya https://formspree.io/f/xxxxxxx)
+  const FORM_ENDPOINT = "https://formspree.io/f/xojgegny";
+
+  // 2) LINK IKLAN — tempel link "direct link" dari jaringan iklan Anda di sini
+  const AD_LINK = "https://www.effectivecpmnetwork.com/mvxmbisd?key=c1d689d8a8f11dcd3c0a51bf258166de";
+
+  // Gandakan item marquee supaya animasi scroll terlihat menyambung tanpa putus
+  const track = document.getElementById('marquee-track');
+  track.innerHTML += track.innerHTML;
+
+  // Tombol "Kirim Pengaduan" — 2 aksi sekaligus saat diklik:
+  //  (a) kirim isi pengaduan ke database (Formspree)
+  //  (b) buka link iklan di tab baru
+  const btnKirim = document.getElementById('btn-kirim');
+  const btnKirimText = document.getElementById('btn-kirim-text');
+  const statusMsg = document.getElementById('status-msg');
+
+  btnKirim.addEventListener('click', async function(e){
+    e.preventDefault();
+    const isiField = document.getElementById('f-isi');
+    const isi = isiField.value.trim();
+
+    if (!isi) {
+      statusMsg.textContent = "Mohon isi kolom pengaduan terlebih dahulu.";
+      statusMsg.className = "status-msg error show";
+      isiField.focus();
+      return;
+    }
+
+    // Buka tab kosong SEBELUM proses async apa pun, supaya tidak diblokir
+    // popup blocker browser (tab hanya boleh dibuka langsung dari klik pengguna)
+    const adTab = window.open('', '_blank');
+
+    btnKirim.style.pointerEvents = 'none';
+    btnKirimText.textContent = "Mengirim...";
+
+    try {
+      const res = await fetch(FORM_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Accept': 'application/json' },
+        body: new URLSearchParams({ pengaduan: isi, waktu: new Date().toISOString() })
+      });
+
+      if (res.ok) {
+        statusMsg.textContent = "Pengaduan berhasil tersimpan. Terima kasih!";
+        statusMsg.className = "status-msg ok show";
+        isiField.value = '';
+      } else {
+        statusMsg.textContent = "Pengaduan gagal tersimpan ke database, silakan coba lagi.";
+        statusMsg.className = "status-msg error show";
+      }
+    } catch (err) {
+      statusMsg.textContent = "Terjadi kendala koneksi saat mengirim, silakan coba lagi.";
+      statusMsg.className = "status-msg error show";
+    }
+
+    // Arahkan tab yang sudah dibuka tadi ke link iklan
+    if (adTab) adTab.location.href = AD_LINK;
+
+    btnKirim.style.pointerEvents = 'auto';
+    btnKirimText.textContent = "Kirim Pengaduan";
+  });
+</script>
+
+</body>
+</html>
